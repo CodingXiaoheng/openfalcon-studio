@@ -1,0 +1,42 @@
+.mt-8 { margin-top: 8rpx; }
+.mt-12 { margin-top: 12rpx; }
+.mt-14 { margin-top: 14rpx; }
+.mt-16 { margin-top: 16rpx; }
+
+.meta-grid {
+  background-color: #0e131c;
+  border-radius: 14rpx;
+  padding: 16rpx;
+  font-size: 22rpx;
+  color: #9bb0cc;
+  line-height: 1.7;
+}
+
+.strip-frame {
+  background-color: #000000;
+  border: 2rpx solid #263144;
+  border-radius: 14rpx;
+  min-height: 190rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.strip-img {
+  width: 100%;
+  height: 196rpx;
+}
+
+.code-box {
+  background-color: #090c11;
+  border: 1rpx solid #222b3b;
+  border-radius: 14rpx;
+  padding: 16rpx;
+  font-size: 21rpx;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 520rpx;
+  overflow-y: auto;
+}
