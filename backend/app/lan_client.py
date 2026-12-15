@@ -172,7 +172,7 @@ class LanPenClient:
         url = f"ws://{self.host}:{self.port}/ws/lan?pin={quote(self.pin)}"
         try:
             self._ws = await asyncio.wait_for(
-                websockets.connect(url, proxy=None, max_size=16 * 1024 * 1024),
+                websockets.connect(url, max_size=16 * 1024 * 1024),
                 timeout=timeout,
             )
             welcome_raw = await asyncio.wait_for(self._ws.recv(), timeout=timeout)
