@@ -4,9 +4,6 @@ services:
       context: ./backend
       dockerfile: Dockerfile
       network: host
-      args:
-        HTTP_PROXY: ${GEMINI_PROXY:-}
-        HTTPS_PROXY: ${GEMINI_PROXY:-}
     container_name: openfalcon-studio-api
     # Linux host network allows direct LAN UDP broadcast discovery + direct access on host LAN IP :8000.
     # On macOS / Windows Docker Desktop, replace network_mode: host with:

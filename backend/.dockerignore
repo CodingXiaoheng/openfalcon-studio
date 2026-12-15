@@ -1,0 +1,9 @@
+.venv
+.build_pool
+.pytest_cache
+__pycache__
+data
+*.db
+*.db-wal
+*.db-shm
+tests
