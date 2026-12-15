@@ -1,0 +1,23 @@
+services:
+  studio-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      network: host
+      args:
+        HTTP_PROXY: ${GEMINI_PROXY:-}
+        HTTPS_PROXY: ${GEMINI_PROXY:-}
+    container_name: openfalcon-studio-api
+    # Linux host network allows direct LAN UDP broadcast discovery + direct access on host LAN IP :8000.
+    # On macOS / Windows Docker Desktop, replace network_mode: host with:
+    #   ports:
+    #     - "8000:8000"
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      SQLITE_PATH: /app/data/studio.db
+      OF_BUILD_POOL_DIR: /opt/of-build-pool/template
+    volumes:
+      - ./backend/data:/app/data
+    restart: unless-stopped
