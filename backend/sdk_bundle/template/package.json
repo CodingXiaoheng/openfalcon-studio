@@ -1,0 +1,26 @@
+{
+  "name": "openfalcon-wish-template",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@openfalcon/sdk": "file:../openfalcon-sdk-0.1.0.tgz",
+    "@openfalcon/ui": "file:../openfalcon-ui-0.1.0.tgz"
+  },
+  "devDependencies": {
+    "@openfalcon/cli": "file:../openfalcon-cli-0.1.0.tgz",
+    "@openfalcon/types": "file:../openfalcon-types-0.1.0.tgz",
+    "@openfalcon/vite-plugin": "file:../openfalcon-vite-plugin-0.1.0.tgz",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  },
+  "pnpm": {
+    "overrides": {
+      "@openfalcon/types": "file:../openfalcon-types-0.1.0.tgz",
+      "@openfalcon/sdk": "file:../openfalcon-sdk-0.1.0.tgz",
+      "@openfalcon/ui": "file:../openfalcon-ui-0.1.0.tgz",
+      "@openfalcon/vite-plugin": "file:../openfalcon-vite-plugin-0.1.0.tgz",
+      "@openfalcon/cli": "file:../openfalcon-cli-0.1.0.tgz"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "appName": "Wish App",
+  "appid": "org.openpen.wish.demo",
+  "version": "1.0.0",
+  "icon": "",
+  "openfalcon": {
+    "minApiLevel": 1,
+    "designHeight": 240,
+    "openSource": true,
+    "permissions": []
+  }
+}
