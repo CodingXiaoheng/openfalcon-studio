@@ -1,0 +1,47 @@
+{
+  "pages": [
+    "pages/dashboard/index",
+    "pages/terminal/index",
+    "pages/files/index",
+    "pages/wish/index",
+    "pages/wish-detail/index",
+    "pages/profile/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#0B0E14",
+    "navigationBarTitleText": "OpenFalcon Studio",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0B0E14"
+  },
+  "tabBar": {
+    "color": "#8A94A6",
+    "selectedColor": "#60A5FA",
+    "backgroundColor": "#111622",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/dashboard/index",
+        "text": "看板"
+      },
+      {
+        "pagePath": "pages/terminal/index",
+        "text": "终端"
+      },
+      {
+        "pagePath": "pages/files/index",
+        "text": "文件"
+      },
+      {
+        "pagePath": "pages/wish/index",
+        "text": "许愿"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,113 @@
+.btn-row-mt {
+  margin-top: 20rpx;
+}
+
+.auth-form {
+  margin-top: 20rpx;
+}
+
+.mode-tabs {
+  display: flex;
+  flex-direction: row;
+  background-color: #0d121b;
+  border-radius: 12rpx;
+  padding: 6rpx;
+}
+
+.mode-tab {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  font-size: 26rpx;
+  color: #8a94a6;
+  border-radius: 10rpx;
+}
+
+.mode-tab-active {
+  background-color: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.mt-14 {
+  margin-top: 14rpx;
+}
+
+.mt-18 {
+  margin-top: 18rpx;
+}
+
+.mr-10 {
+  margin-right: 12rpx;
+}
+
+.btn-mini {
+  padding: 10rpx 18rpx;
+  font-size: 24rpx;
+}
+
+.dev-item {
+  margin-top: 18rpx;
+  padding: 18rpx;
+  background-color: #0f141e;
+  border: 1rpx solid #222c3f;
+  border-radius: 16rpx;
+}
+
+.dev-name {
+  font-size: 29rpx;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.dev-meta {
+  font-size: 23rpx;
+  color: #7cc4ff;
+  margin-top: 8rpx;
+}
+
+.dev-model {
+  font-size: 22rpx;
+  color: #8895ac;
+  margin-top: 4rpx;
+}
+
+.dev-actions {
+  margin-top: 14rpx;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 12rpx;
+}
+
+.health-txt {
+  font-size: 23rpx;
+  color: #8ae2b0;
+  max-width: 340rpx;
+}
+
+.modal-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 32rpx;
+}
+
+.modal-card {
+  width: 100%;
+  background-color: #161d2b;
+  border: 1rpx solid #303f59;
+  border-radius: 22rpx;
+  padding: 28rpx;
+}
+
+.half-input {
+  width: 48%;
+}

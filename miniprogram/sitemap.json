@@ -1,0 +1,9 @@
+{
+  "desc": "OpenFalcon Studio Sitemap",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}
