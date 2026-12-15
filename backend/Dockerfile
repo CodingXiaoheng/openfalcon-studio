@@ -27,7 +27,7 @@ RUN ARCH="$(dpkg --print-architecture)" \
     && node -v && npm -v
 
 COPY requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -i https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple -r /app/requirements.txt
+RUN pip install --no-cache-dir -i https://mirrors.aliyun.com/pypi/simple/ -r /app/requirements.txt
 
 COPY sdk_bundle /opt/of-build-pool
 RUN npm --prefix /opt/of-build-pool/template install --registry=https://registry.npmmirror.com --no-audit --no-fund
