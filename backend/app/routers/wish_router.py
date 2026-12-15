@@ -94,7 +94,11 @@ async def create_wish(
 
     with db_session() as conn:
         row = conn.execute("SELECT * FROM wish_tasks WHERE id = ?", (task_id,)).fetchone()
-    return {"item": dict(row) if wait else _row_to_summary(row)}
+    if wait:
+        d = dict(row)
+        d["compile_ok"] = bool(d["compile_ok"])
+        return {"item": d}
+    return {"item": _row_to_summary(row)}
 
 
 @router.get("")
