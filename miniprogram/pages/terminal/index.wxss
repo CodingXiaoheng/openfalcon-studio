@@ -1,0 +1,85 @@
+.mt-14 { margin-top: 14rpx; }
+
+.chips-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.chips-row {
+  display: flex;
+  flex-direction: row;
+}
+
+.chip {
+  display: inline-block;
+  background-color: #1f293b;
+  color: #dbe4f3;
+  border: 1rpx solid #334158;
+  border-radius: 999rpx;
+  padding: 10rpx 20rpx;
+  font-size: 23rpx;
+  margin-right: 12rpx;
+}
+
+.chip-danger {
+  background-color: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+
+.cmd-bar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.cmd-input {
+  flex: 1;
+}
+
+.btn-send {
+  width: 150rpx;
+  padding: 18rpx 0;
+  font-size: 26rpx;
+}
+
+.btn-mini {
+  padding: 10rpx 18rpx;
+  font-size: 23rpx;
+  margin: 0;
+}
+
+.alert-box {
+  background-color: rgba(239, 68, 68, 0.14);
+  border: 1rpx solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  border-radius: 12rpx;
+  padding: 14rpx 18rpx;
+  font-size: 24rpx;
+}
+
+.log-item {
+  margin-top: 16rpx;
+  padding: 16rpx;
+  background-color: #090c11;
+  border: 1rpx solid #222b3b;
+  border-radius: 14rpx;
+}
+
+.log-cmd {
+  font-size: 25rpx;
+  color: #7cc4ff;
+  font-weight: 600;
+  max-width: 440rpx;
+  word-break: break-all;
+}
+
+.log-out {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.45;
+}

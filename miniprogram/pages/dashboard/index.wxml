@@ -1,0 +1,143 @@
+<view class="page-wrap">
+  <!-- 1. 设备直连卡片 -->
+  <view class="card">
+    <view class="row-between">
+      <view>
+        <view class="card-title">{{ connectedPen ? connectedPen.model : "未连接词典笔" }}</view>
+        <view class="card-sub mono">
+          {{ connectedPen ? (connectedPen.host + ":" + connectedPen.port + " · 会话 " + sessionId) : "局域网免中转直连 · 支持 P5 真机与 000000 虚拟沙箱" }}
+        </view>
+      </view>
+      <view class="badge {{ sessionId ? 'badge-ok' : 'badge-warn' }}">
+        {{ sessionId ? (connectedPen.is_mock ? "虚拟 P5" : "LAN 直连") : "未连接" }}
+      </view>
+    </view>
+
+    <view class="btn-grid mt-16">
+      <button class="btn-primary btn-sm" bindtap="scanLanPens" disabled="{{ scanning }}">
+        {{ scanning ? "扫描中..." : "扫描局域网设备" }}
+      </button>
+      <button class="btn-secondary btn-sm" bindtap="connectVirtualSandbox" disabled="{{ connecting }}">
+        秒连虚拟 P5 (000000)
+      </button>
+      <button class="btn-secondary btn-sm" bindtap="openManualModal">手动 IP/PIN</button>
+      <button wx:if="{{ sessionId }}" class="btn-danger btn-sm" bindtap="disconnectPen">断开会话</button>
+    </view>
+  </view>
+
+  <!-- 2. 笔端条形屏实时帧缓冲镜像 -->
+  <view class="card">
+    <view class="row-between">
+      <view>
+        <view class="card-title">笔端条形屏实时画面</view>
+        <view class="card-sub">
+          {{ shotWidth ? (shotWidth + "×" + shotHeight + " · " + runtimeName) : "连接设备后点击刷新抓取实时显示" }}
+        </view>
+      </view>
+      <button class="btn-secondary btn-mini" bindtap="refreshScreenshot" disabled="{{ !sessionId || shotBusy }}">
+        {{ shotBusy ? "抓图中..." : "刷新截图" }}
+      </button>
+    </view>
+
+    <view class="strip-frame mt-14">
+      <image wx:if="{{ screenshotUrl }}" class="strip-img" src="{{ screenshotUrl }}" mode="aspectFit" />
+      <view wx:else class="empty-box">暂无条形屏画面，请先连接设备</view>
+    </view>
+
+    <view wx:if="{{ sessionId }}" class="row-between mt-14">
+      <button class="btn-secondary btn-mini" data-target="openfalcon" bindtap="switchRuntime">切入 OpenFalcon</button>
+      <button class="btn-secondary btn-mini" data-target="stock" bindtap="switchRuntime">切回原厂系统</button>
+    </view>
+  </view>
+
+  <!-- 3. 真机/沙箱硬件遥测与平台聚合统计（R3 数据展示） -->
+  <view class="card">
+    <view class="row-between">
+      <view class="card-title">遥测与研发数据统计</view>
+      <button class="btn-secondary btn-mini" bindtap="loadOverview">刷新统计</button>
+    </view>
+
+    <view wx:if="{{ penTelemetry }}" class="telemetry-box mt-14">
+      <view class="metric-label row-between">
+        <text>笔端内存使用率 ({{ penTelemetry.memory.used_mb }} / {{ penTelemetry.memory.total_mb }} MB)</text>
+        <text class="mono">{{ penTelemetry.memory.used_pct }}%</text>
+      </view>
+      <view class="bar-track">
+        <view class="bar-fill bar-blue" style="width: {{ penTelemetry.memory.used_pct }}%;"></view>
+      </view>
+
+      <view class="metric-label row-between mt-12">
+        <text>{{ penTelemetry.storage.mount }} 存储 ({{ penTelemetry.storage.used_mb }} / {{ penTelemetry.storage.total_mb }} MB)</text>
+        <text class="mono">{{ penTelemetry.storage.used_pct }}%</text>
+      </view>
+      <view class="bar-track">
+        <view class="bar-fill bar-green" style="width: {{ penTelemetry.storage.used_pct }}%;"></view>
+      </view>
+    </view>
+
+    <view class="kpi-grid mt-16">
+      <view class="kpi-cell">
+        <view class="kpi-val">{{ stats.commands.total }}</view>
+        <view class="kpi-lbl">累计调试指令</view>
+      </view>
+      <view class="kpi-cell">
+        <view class="kpi-val kpi-warn">{{ stats.commands.blocked }}</view>
+        <view class="kpi-lbl">安全护栏拦截</view>
+      </view>
+      <view class="kpi-cell">
+        <view class="kpi-val kpi-ok">{{ stats.wishes.compile_success_rate }}%</view>
+        <view class="kpi-lbl">AI 许愿编译率</view>
+      </view>
+      <view class="kpi-cell">
+        <view class="kpi-val kpi-info">{{ stats.wishes.self_healed }}</view>
+        <view class="kpi-lbl">编译器自愈次</view>
+      </view>
+    </view>
+
+    <view wx:if="{{ stats.commands.top.length > 0 }}" class="mt-16">
+      <view class="card-sub">高频指令分布（来自 SQLite 统计）</view>
+      <view wx:for="{{ stats.commands.top }}" wx:key="cmd" class="top-row">
+        <text class="mono top-cmd">{{ item.cmd }}</text>
+        <text class="badge {{ item.blocked ? 'badge-err' : 'badge-info' }}">{{ item.cnt }} 次</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 扫描结果弹窗 -->
+  <view wx:if="{{ showScanModal }}" class="modal-mask">
+    <view class="modal-card">
+      <view class="row-between">
+        <view class="card-title">局域网词典笔发现</view>
+        <button class="btn-secondary btn-mini" bindtap="closeScanModal">关闭</button>
+      </view>
+      <view class="card-sub">选择要直连的设备并输入笔端显示的 6 位 PIN</view>
+
+      <view wx:for="{{ discovered }}" wx:key="host" class="scan-item {{ selectedHost === item.host ? 'scan-item-active' : '' }}" data-idx="{{ index }}" bindtap="selectDiscovered">
+        <view class="row-between">
+          <text class="dev-name">{{ item.model }}</text>
+          <text class="badge badge-info">{{ item.is_mock ? "虚拟沙箱" : "真机" }}</text>
+        </view>
+        <view class="card-sub mono">{{ item.host }}:{{ item.port }} · {{ item.arch }}</view>
+      </view>
+
+      <input class="input-box mt-14 mono" type="number" maxlength="6" placeholder="输入 6 位 PIN 码（虚拟沙箱为 000000）" value="{{ pinInput }}" bindinput="onPinInput" />
+      <button class="btn-primary mt-16" bindtap="confirmConnect" disabled="{{ connecting }}">
+        {{ connecting ? "建立隧道中..." : "立即直连" }}
+      </button>
+    </view>
+  </view>
+
+  <!-- 手动 IP/PIN 弹窗 -->
+  <view wx:if="{{ showManualModal }}" class="modal-mask">
+    <view class="modal-card">
+      <view class="card-title">手动局域网直连</view>
+      <input class="input-box mt-14 mono" placeholder="词典笔 IP（或 mock）" value="{{ manualHost }}" bindinput="onManualHost" />
+      <input class="input-box mt-14 mono" type="number" placeholder="端口（默认 18492）" value="{{ manualPort }}" bindinput="onManualPort" />
+      <input class="input-box mt-14 mono" type="number" maxlength="6" placeholder="6 位 PIN 码" value="{{ pinInput }}" bindinput="onPinInput" />
+      <view class="row-between mt-18">
+        <button class="btn-secondary" bindtap="closeManualModal">取消</button>
+        <button class="btn-primary" bindtap="confirmManualConnect" disabled="{{ connecting }}">连接</button>
+      </view>
+    </view>
+  </view>
+</view>

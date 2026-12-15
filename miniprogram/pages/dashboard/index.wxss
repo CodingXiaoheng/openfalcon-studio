@@ -1,0 +1,155 @@
+.mt-12 { margin-top: 12rpx; }
+.mt-14 { margin-top: 14rpx; }
+.mt-16 { margin-top: 16rpx; }
+.mt-18 { margin-top: 18rpx; }
+
+.btn-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.btn-sm {
+  font-size: 24rpx;
+  padding: 14rpx 20rpx;
+  margin: 0;
+}
+
+.btn-mini {
+  padding: 10rpx 18rpx;
+  font-size: 23rpx;
+  margin: 0;
+}
+
+.strip-frame {
+  background-color: #000000;
+  border: 2rpx solid #263144;
+  border-radius: 14rpx;
+  min-height: 190rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.strip-img {
+  width: 100%;
+  height: 196rpx;
+}
+
+.telemetry-box {
+  background-color: #0e131c;
+  border-radius: 14rpx;
+  padding: 16rpx;
+}
+
+.metric-label {
+  font-size: 23rpx;
+  color: #cbd5e1;
+  margin-bottom: 8rpx;
+}
+
+.bar-track {
+  width: 100%;
+  height: 14rpx;
+  background-color: #1f293b;
+  border-radius: 999rpx;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999rpx;
+}
+
+.bar-blue { background-color: #3b82f6; }
+.bar-green { background-color: #22c55e; }
+
+.kpi-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.kpi-cell {
+  width: 47%;
+  background-color: #0f141e;
+  border: 1rpx solid #222c3f;
+  border-radius: 14rpx;
+  padding: 16rpx;
+  box-sizing: border-box;
+}
+
+.kpi-val {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.kpi-ok { color: #4ade80; }
+.kpi-warn { color: #fbbf24; }
+.kpi-info { color: #60a5fa; }
+
+.kpi-lbl {
+  font-size: 22rpx;
+  color: #8895ac;
+  margin-top: 4rpx;
+}
+
+.top-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10rpx 0;
+  border-bottom: 1rpx solid #1f2737;
+}
+
+.top-cmd {
+  font-size: 24rpx;
+  color: #cbd5e1;
+  max-width: 460rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal-mask {
+  position: fixed;
+  left: 0; right: 0; top: 0; bottom: 0;
+  background-color: rgba(0, 0, 0, 0.74);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 28rpx;
+}
+
+.modal-card {
+  width: 100%;
+  background-color: #161d2b;
+  border: 1rpx solid #303f59;
+  border-radius: 22rpx;
+  padding: 26rpx;
+}
+
+.scan-item {
+  margin-top: 14rpx;
+  padding: 16rpx;
+  border-radius: 14rpx;
+  background-color: #0e131c;
+  border: 1rpx solid #263144;
+}
+
+.scan-item-active {
+  border-color: #3b82f6;
+  background-color: rgba(37, 99, 235, 0.14);
+}
+
+.dev-name {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #ffffff;
+}
