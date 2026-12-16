@@ -8,6 +8,11 @@ import time
 from typing import Any, Optional
 from urllib.parse import quote
 
+try:
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None  # type: ignore[assignment]
+
 import websockets
 from PIL import Image
 
@@ -38,6 +43,41 @@ def decode_frame(raw: bytes) -> Optional[tuple[int, int, int, bytes]]:
 
 def _get_broadcast_targets(port: int) -> list[tuple[str, int]]:
     targets: list[tuple[str, int]] = [("255.255.255.255", port), ("127.0.0.1", port)]
+
+    def _add_bcast(addr: str) -> None:
+        if addr and addr != "0.0.0.0" and not addr.startswith("127."):
+            item = (addr, port)
+            if item not in targets:
+                targets.append(item)
+
+    # 1. Enumerate all active IPv4 interfaces via SIOCGIFADDR / SIOCGIFBRDADDR (immune to VPN/TUN default routes)
+    if fcntl is not None and hasattr(socket, "if_nameindex"):
+        probe_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            for _, ifname in socket.if_nameindex():
+                if ifname.startswith(("lo", "tun", "utun", "singbox", "wg")):
+                    continue
+                ifreq = struct.pack("256s", ifname.encode("utf-8")[:15])
+                try:
+                    ip = socket.inet_ntoa(fcntl.ioctl(probe_sock.fileno(), 0x8915, ifreq)[20:24])
+                except OSError:
+                    continue
+                if ip.startswith("127."):
+                    continue
+                try:
+                    brd = socket.inet_ntoa(fcntl.ioctl(probe_sock.fileno(), 0x8919, ifreq)[20:24])
+                    if brd and brd != "0.0.0.0" and brd != ip:
+                        _add_bcast(brd)
+                        continue
+                except OSError:
+                    pass
+                parts = ip.split(".")
+                if len(parts) == 4:
+                    _add_bcast(f"{parts[0]}.{parts[1]}.{parts[2]}.255")
+        finally:
+            probe_sock.close()
+
+    # 2. Fallback UDP route probe (macOS / non-ioctl environments)
     try:
         probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         probe.connect(("192.168.1.1", 80))
@@ -45,62 +85,133 @@ def _get_broadcast_targets(port: int) -> list[tuple[str, int]]:
         probe.close()
         parts = local_ip.split(".")
         if len(parts) == 4 and not local_ip.startswith("127."):
-            bcast = f"{parts[0]}.{parts[1]}.{parts[2]}.255"
-            if (bcast, port) not in targets:
-                targets.append((bcast, port))
+            _add_bcast(f"{parts[0]}.{parts[1]}.{parts[2]}.255")
     except OSError:
         pass
     return targets
+
+
+def _get_lan_ipv4_prefixes() -> list[str]:
+    """Return physical LAN /24 prefixes (e.g. '192.168.9') for routers that drop Wi-Fi UDP broadcast."""
+    prefixes: list[str] = []
+
+    def _add_ip(ip: str) -> None:
+        parts = ip.split(".")
+        if len(parts) == 4 and not ip.startswith(("127.", "169.254.")):
+            pref = f"{parts[0]}.{parts[1]}.{parts[2]}"
+            if pref not in prefixes:
+                prefixes.append(pref)
+
+    if fcntl is not None and hasattr(socket, "if_nameindex"):
+        probe_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            for _, ifname in socket.if_nameindex():
+                if ifname.startswith(("lo", "docker", "br-", "veth", "tun", "utun", "singbox", "wg")):
+                    continue
+                ifreq = struct.pack("256s", ifname.encode("utf-8")[:15])
+                try:
+                    ip = socket.inet_ntoa(fcntl.ioctl(probe_sock.fileno(), 0x8915, ifreq)[20:24])
+                    _add_ip(ip)
+                except OSError:
+                    continue
+        finally:
+            probe_sock.close()
+
+    if not prefixes:
+        try:
+            probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            probe.connect(("192.168.1.1", 80))
+            _add_ip(probe.getsockname()[0])
+            probe.close()
+        except OSError:
+            pass
+    return prefixes
 
 
 def discover_lan_pens_sync(
     port: int = settings.lan_default_port,
     timeout: float = 0.85,
 ) -> list[dict[str, Any]]:
-    """Broadcast OF_DISCOVER_V1 over LAN UDP and collect responding pens."""
+    """Broadcast + ARP/unicast-sweep OF_DISCOVER_V1 over LAN UDP and collect responding pens."""
     found_by_key: dict[str, dict[str, Any]] = {}
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-        sock.settimeout(0.2)
+        try:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 262144)
+        except OSError:
+            pass
+        sock.setblocking(False)
         sock.bind(("0.0.0.0", 0))
+
+        def _drain_replies() -> None:
+            while True:
+                try:
+                    data, addr = sock.recvfrom(4096)
+                except (BlockingIOError, OSError):
+                    break
+                try:
+                    info = json.loads(data.decode("utf-8", errors="replace"))
+                except json.JSONDecodeError:
+                    continue
+                if info.get("magic") != "OF_HERE_V1":
+                    continue
+                sender_ip = addr[0]
+                lan_ips = info.get("lan_ips") or [sender_ip]
+                best_ip = sender_ip if sender_ip != "127.0.0.1" else (lan_ips[0] if lan_ips else sender_ip)
+                dev_port = int(info.get("port") or port)
+                dedup_key = f"{best_ip}:{dev_port}"
+                found_by_key[dedup_key] = {
+                    "host": best_ip,
+                    "port": dev_port,
+                    "model": info.get("model") or "Youdao Pen",
+                    "sku": info.get("sku") or "",
+                    "arch": info.get("arch") or "aarch64",
+                    "platform_id": info.get("platform_id") or "",
+                    "lan_ips": lan_ips,
+                    "pin_required": bool(info.get("pin_required", True)),
+                    "is_mock": False,
+                }
+
+        # 1. Subnet + global broadcast probes
         for target in _get_broadcast_targets(port):
             try:
                 sock.sendto(b"OF_DISCOVER_V1", target)
             except OSError:
                 pass
 
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            try:
-                data, addr = sock.recvfrom(4096)
-            except socket.timeout:
-                continue
-            except OSError:
-                break
-            try:
-                info = json.loads(data.decode("utf-8", errors="replace"))
-            except json.JSONDecodeError:
-                continue
-            if info.get("magic") != "OF_HERE_V1":
-                continue
+        # 2. Direct unicast to known ARP table neighbors (handles broadcast-filtering APs instantly)
+        try:
+            with open("/proc/net/arp", "r", encoding="utf-8") as arp_fp:
+                for line in arp_fp.readlines()[1:]:
+                    cols = line.split()
+                    if cols and not cols[0].startswith("127."):
+                        try:
+                            sock.sendto(b"OF_DISCOVER_V1", (cols[0], port))
+                        except OSError:
+                            pass
+        except OSError:
+            pass
 
-            sender_ip = addr[0]
-            lan_ips = info.get("lan_ips") or [sender_ip]
-            best_ip = sender_ip if sender_ip != "127.0.0.1" else (lan_ips[0] if lan_ips else sender_ip)
-            dev_port = int(info.get("port") or port)
-            dedup_key = f"{best_ip}:{dev_port}"
-            found_by_key[dedup_key] = {
-                "host": best_ip,
-                "port": dev_port,
-                "model": info.get("model") or "Youdao Pen",
-                "sku": info.get("sku") or "",
-                "arch": info.get("arch") or "aarch64",
-                "platform_id": info.get("platform_id") or "",
-                "lan_ips": lan_ips,
-                "pin_required": bool(info.get("pin_required", True)),
-                "is_mock": False,
-            }
+        # 3. Batched /24 unicast sweep across physical LAN subnets (for cold ARP caches on isolated Wi-Fi)
+        for pref in _get_lan_ipv4_prefixes()[:2]:
+            for batch_start in range(1, 255, 32):
+                for host_id in range(batch_start, min(255, batch_start + 32)):
+                    try:
+                        sock.sendto(b"OF_DISCOVER_V1", (f"{pref}.{host_id}", port))
+                    except OSError:
+                        pass
+                _drain_replies()
+                time.sleep(0.008)
+
+        deadline = time.monotonic() + max(0.25, timeout - 0.15)
+        while time.monotonic() < deadline:
+            _drain_replies()
+            if found_by_key and time.monotonic() + 0.35 < deadline:
+                # Give any second pen a brief window, then return early for snappy UX
+                deadline = time.monotonic() + 0.18
+            time.sleep(0.02)
+        _drain_replies()
     finally:
         sock.close()
 
@@ -149,6 +260,50 @@ def raw_fb_to_png(
     out = io.BytesIO()
     img.save(out, format="PNG")
     return out.getvalue()
+
+
+def parse_screen_hint(screen_hint: str) -> Optional[tuple[int, int]]:
+    raw = (screen_hint or "").strip()
+    if ":" in raw:
+        raw = raw.split(":", 1)[1]
+    if "x" in raw:
+        parts = raw.split("x", 1)
+        try:
+            w, h = int(parts[0]), int(parts[1])
+            if w > 0 and h > 0:
+                return w, h
+        except ValueError:
+            pass
+    return None
+
+
+def normalize_pen_screenshot(
+    png_bytes: bytes,
+    source: str,
+    screen_hint: str = "",
+) -> tuple[bytes, int, int]:
+    """Normalize Stock Weston portrait DSI scanout (e.g. P5 480x960 transform=270) to upright landscape."""
+    img = Image.open(io.BytesIO(png_bytes))
+    w, h = img.width, img.height
+    hint = parse_screen_hint(screen_hint)
+
+    if hint and hint[0] > hint[1] and h == hint[0] and w >= hint[1]:
+        target_w, target_h = hint
+        if w > target_h:
+            left = (w - target_h) // 2
+            img = img.crop((left, 0, left + target_h, h))
+        img = img.transpose(Image.Transpose.ROTATE_270)
+        out = io.BytesIO()
+        img.save(out, format="PNG")
+        return out.getvalue(), img.width, img.height
+
+    if source == "weston-screenshooter" and h > int(w * 1.3):
+        img = img.transpose(Image.Transpose.ROTATE_270)
+        out = io.BytesIO()
+        img.save(out, format="PNG")
+        return out.getvalue(), img.width, img.height
+
+    return png_bytes, w, h
 
 
 class LanPenClient:
@@ -332,12 +487,15 @@ class LanPenClient:
             raw = b"".join(chunks)
             fmt = str(meta.get("format", "png"))
             source = str(meta.get("source", "pen"))
+            screen_hint = str(self.device_info.get("screen_hint") or "")
             if fmt == "png":
-                img = Image.open(io.BytesIO(raw))
+                norm_bytes, norm_w, norm_h = normalize_pen_screenshot(
+                    raw, source=source, screen_hint=screen_hint
+                )
                 return ScreenshotResult(
-                    png_bytes=raw,
-                    width=img.width,
-                    height=img.height,
+                    png_bytes=norm_bytes,
+                    width=norm_w,
+                    height=norm_h,
                     source=source,
                 )
             width = int(meta.get("width", 0))
@@ -345,10 +503,13 @@ class LanPenClient:
             bpp = int(meta.get("bpp", 32))
             stride = int(meta.get("stride", width * (bpp // 8)))
             png_bytes = raw_fb_to_png(raw, width, height, bpp, stride, fmt)
+            norm_bytes, norm_w, norm_h = normalize_pen_screenshot(
+                png_bytes, source=source, screen_hint=screen_hint
+            )
             return ScreenshotResult(
-                png_bytes=png_bytes,
-                width=width,
-                height=height,
+                png_bytes=norm_bytes,
+                width=norm_w,
+                height=norm_h,
                 source=source,
             )
         finally:

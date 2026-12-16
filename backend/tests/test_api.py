@@ -214,3 +214,34 @@ def test_real_of_agent_lan_wire_protocol():
                 proc.wait(timeout=3)
             except subprocess.TimeoutExpired:
                 proc.kill()
+
+
+def test_weston_portrait_screenshot_normalization_and_broadcast_targets():
+    import io
+    from PIL import Image
+    from app.lan_client import _get_broadcast_targets, normalize_pen_screenshot
+
+    targets = _get_broadcast_targets(18492)
+    assert ("255.255.255.255", 18492) in targets
+    assert ("127.0.0.1", 18492) in targets
+
+    # Simulate Stock P5 480x960 DSI buffer (active 266x960 centered at x=107..373, transform=270)
+    buf = io.BytesIO()
+    im = Image.new("RGB", (480, 960), (0, 0, 0))
+    im.putpixel((107, 0), (255, 0, 0))  # top-right before 270CW -> top-right (959, 0) or top-left?
+    im.save(buf, format="PNG")
+    norm_png, w, h = normalize_pen_screenshot(
+        buf.getvalue(), source="weston-screenshooter", screen_hint="cfg:960x266"
+    )
+    assert (w, h) == (960, 266)
+    assert norm_png.startswith(b"\x89PNG")
+
+    # Already-landscape 960x266 OpenFalcon screenshot stays untouched
+    buf2 = io.BytesIO()
+    Image.new("RGB", (960, 266), (10, 20, 30)).save(buf2, format="PNG")
+    raw2 = buf2.getvalue()
+    norm2, w2, h2 = normalize_pen_screenshot(
+        raw2, source="openfalcon:/capture", screen_hint="cfg:960x266"
+    )
+    assert (w2, h2) == (960, 266)
+    assert norm2 == raw2
