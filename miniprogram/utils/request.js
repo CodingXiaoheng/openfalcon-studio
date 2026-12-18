@@ -1,6 +1,6 @@
 function request(options) {
   const app = getApp();
-  const base = (app.globalData.apiBaseUrl || "http://192.168.9.110:8000").replace(/\/+$/, "");
+  const base = (app.globalData.apiBaseUrl || "http://192.168.9.103:8000").replace(/\/+$/, "");
   const url = options.url.startsWith("http") ? options.url : base + options.url;
   const headers = Object.assign(
     { "Content-Type": "application/json" },

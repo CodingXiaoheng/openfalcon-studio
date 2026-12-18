@@ -2,7 +2,7 @@
   <!-- 1. 设备直连卡片 -->
   <view class="card">
     <view class="row-between">
-      <view>
+      <view class="flex-1-min0">
         <view class="card-title">{{ connectedPen ? connectedPen.model : "未连接词典笔" }}</view>
         <view class="card-sub mono">
           {{ connectedPen ? (connectedPen.host + ":" + connectedPen.port + " · 会话 " + sessionId) : "局域网免中转直连 · 支持 P5 真机与 000000 虚拟沙箱" }}
@@ -28,7 +28,7 @@
   <!-- 2. 笔端条形屏实时帧缓冲镜像 -->
   <view class="card">
     <view class="row-between">
-      <view>
+      <view class="flex-1-min0">
         <view class="card-title">笔端条形屏实时画面</view>
         <view class="card-sub">
           {{ shotWidth ? (shotWidth + "×" + shotHeight + " · " + runtimeName) : "连接设备后点击刷新抓取实时显示" }}
@@ -41,12 +41,12 @@
 
     <view class="strip-frame mt-14">
       <image wx:if="{{ screenshotUrl }}" class="strip-img" src="{{ screenshotUrl }}" mode="aspectFit" />
-      <view wx:else class="empty-box">暂无条形屏画面，请先连接设备</view>
+      <view wx:else class="strip-empty">暂无条形屏画面，请先连接设备</view>
     </view>
 
-    <view wx:if="{{ sessionId }}" class="row-between mt-14">
-      <button class="btn-secondary btn-mini" data-target="openfalcon" bindtap="switchRuntime">切入 OpenFalcon</button>
-      <button class="btn-secondary btn-mini" data-target="stock" bindtap="switchRuntime">切回原厂系统</button>
+    <view wx:if="{{ sessionId }}" class="modal-actions mt-14">
+      <button class="btn-secondary btn-sm" data-target="openfalcon" bindtap="switchRuntime">切入 OpenFalcon</button>
+      <button class="btn-secondary btn-sm" data-target="stock" bindtap="switchRuntime">切回原厂系统</button>
     </view>
   </view>
 
@@ -120,8 +120,9 @@
         <view class="card-sub mono">{{ item.host }}:{{ item.port }} · {{ item.arch }}</view>
       </view>
 
-      <input class="input-box mt-14 mono" type="number" maxlength="6" placeholder="输入 6 位 PIN 码（虚拟沙箱为 000000）" value="{{ pinInput }}" bindinput="onPinInput" />
-      <button class="btn-primary mt-16" bindtap="confirmConnect" disabled="{{ connecting }}">
+      <text class="field-label">配对 PIN 码（虚拟沙箱为 000000）</text>
+      <input class="input-box mono" type="number" maxlength="6" placeholder="输入 6 位数字 PIN" placeholder-class="input-placeholder" value="{{ pinInput }}" bindinput="onPinInput" />
+      <button class="btn-primary btn-block mt-18" bindtap="confirmConnect" disabled="{{ connecting }}">
         {{ connecting ? "建立隧道中..." : "立即直连" }}
       </button>
     </view>
@@ -131,10 +132,14 @@
   <view wx:if="{{ showManualModal }}" class="modal-mask">
     <view class="modal-card">
       <view class="card-title">手动局域网直连</view>
-      <input class="input-box mt-14 mono" placeholder="词典笔 IP（或 mock）" value="{{ manualHost }}" bindinput="onManualHost" />
-      <input class="input-box mt-14 mono" type="number" placeholder="端口（默认 18492）" value="{{ manualPort }}" bindinput="onManualPort" />
-      <input class="input-box mt-14 mono" type="number" maxlength="6" placeholder="6 位 PIN 码" value="{{ pinInput }}" bindinput="onPinInput" />
-      <view class="row-between mt-18">
+      <view class="card-sub">填写同一 Wi-Fi 下词典笔的 IP 地址与 6 位配对码</view>
+      <text class="field-label">词典笔 IP（或 mock）</text>
+      <input class="input-box mono" placeholder="例如 192.168.9.107" placeholder-class="input-placeholder" value="{{ manualHost }}" bindinput="onManualHost" />
+      <text class="field-label">直连端口</text>
+      <input class="input-box mono" type="number" placeholder="默认 18492" placeholder-class="input-placeholder" value="{{ manualPort }}" bindinput="onManualPort" />
+      <text class="field-label">6 位配对 PIN 码</text>
+      <input class="input-box mono" type="number" maxlength="6" placeholder="输入笔端 6 位 PIN" placeholder-class="input-placeholder" value="{{ pinInput }}" bindinput="onPinInput" />
+      <view class="modal-actions">
         <button class="btn-secondary" bindtap="closeManualModal">取消</button>
         <button class="btn-primary" bindtap="confirmManualConnect" disabled="{{ connecting }}">连接</button>
       </view>

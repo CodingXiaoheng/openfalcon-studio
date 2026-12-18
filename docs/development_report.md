@@ -206,7 +206,7 @@ flowchart LR
 
 ## （四）开发进度与迭代里程碑
 
-系统按核心依赖顺序分为六个阶段推进，各阶段均通过独立单元测试后提交版本记录：第一阶段完成笔端 `of-agent` 局域网 WebSocket 服务与 `install-hub` 本地原子更新命令（`cargo test` 14 项全过）；第二阶段搭建 FastAPI 工程骨架、SQLite WAL 模式、JWT 鉴权与设备簿 CRUD；第三阶段实现 `TunnelFrame` 客户端、帧缓冲转码及 `MockPenSandbox` 虚拟 P5 沙箱；第四阶段构建 `@openfalcon/sdk` 预热编译池与 `gemini-4-neon` 两轮自愈闭环，并通过真实 `gemini-4-neon` 调用生成并验证 `org.openpen.wish.w2`；第五阶段完成微信小程序 6 个原生暗黑科技风页面与端到端联调；第六阶段在宿舍与校外两个真实物理网络环境下完成 P5 真机热部署、跨机联调与文档撰写。
+系统按核心依赖顺序分为六个阶段推进，各阶段均通过独立单元测试后提交版本记录：第一阶段完成笔端 `of-agent` 局域网 WebSocket 服务与 `install-hub` 本地原子更新命令（`cargo test` 14 项全过）；第二阶段搭建 FastAPI 工程骨架、SQLite WAL 模式、JWT 鉴权与设备簿 CRUD；第三阶段实现 `TunnelFrame` 客户端、帧缓冲转码及 `MockPenSandbox` 虚拟 P5 沙箱；第四阶段构建 `@openfalcon/sdk` 预热编译池与 `gemini-4-neon` 两轮自愈闭环，并通过真实 `gemini-4-neon` 调用生成并验证 `org.openpen.wish.w2`；第五阶段完成微信小程序 6 个 Material Design 3 浅蓝色主题原生页面与端到端联调；第六阶段在宿舍与校外两个真实物理网络环境下完成 P5 真机热部署、跨机联调与文档撰写。
 
 ---
 
@@ -214,7 +214,7 @@ flowchart LR
 
 ## （一）小程序前端页面结构与导航状态流设计
 
-小程序全局配置于 `miniprogram/app.json`，采用深邃 OLED 暗色主题（导航栏 `#0B0E14`、底部标签栏 `#111622`），与词典笔“纯黑条形屏开发者工坊”的视觉语言统一。五个一级页面通过 `tabBar` 切换：`看板`（`dashboard`）、`终端`（`terminal`）、`文件`（`files`）、`许愿`（`wish`）、`我的`（`profile`）；当用户在许愿列表点击任意作品卡片时，通过 `wx.navigateTo({ url: "/pages/wish-detail/index?id=" + id })` 进入二级详情页 `pages/wish-detail/index`，利用页面 `onLoad(options)` 解析 `options.id` 并请求后端详情接口，实现清晰的层级导航链路 [1]。
+小程序全局配置于 `miniprogram/app.json`，采用高对比度的 Material Design 3 浅蓝色主题（导航栏 `#EBF3FC`、页面背景 `#F4F8FD`、主色 `#0277BD`、底部标签栏 `#F8FBFF`），兼具移动端日间阅读清晰度与条形屏截图区域的纯黑 OLED 嵌入式视口反差。五个一级页面通过 `tabBar` 切换：`看板`（`dashboard`）、`终端`（`terminal`）、`文件`（`files`）、`许愿`（`wish`）、`我的`（`profile`）；当用户在许愿列表点击任意作品卡片时，通过 `wx.navigateTo({ url: "/pages/wish-detail/index?id=" + id })` 进入二级详情页 `pages/wish-detail/index`，利用页面 `onLoad(options)` 解析 `options.id` 并请求后端详情接口，实现清晰的层级导航链路 [1]。
 
 全局状态与网络拦截方面，`app.js` 维护 `apiBaseUrl`、`sessionId`、`connectedPen`、`token` 与 `user` 四个核心属性，在 `onLaunch()` 阶段自动从本地缓存 `wx.getStorageSync` 恢复上次后端地址、JWT 令牌及最近会话摘要；所有页面请求统一经过 `miniprogram/utils/request.js` 发往 FastAPI：请求前自动注入 `Authorization: Bearer <token>` 请求头；响应后按状态码分级处理——若收到 `401` 且本地仍存有旧令牌，则自动调用 `app.setAuth("", null)` 清理过期登录态并向下抛出 `{ kind: "auth" }` 错误提示引导重新登录 [4]；对于 `4xx`、`5xx` 与超时断网异常分别标记 `client`、`server`、`network` 类型以便前端精准弹出可恢复提示。
 
@@ -551,7 +551,7 @@ OpenFalcon 词典笔应用使用基于 QuickJS 与定制化 Strip-CSS 渲染引�
 | 2 | 数据库 WAL 与 JWT 鉴权底座 | 构建 `users`/`saved_devices`/`command_logs`/`wish_tasks` 表模型、`bcrypt` 摘要与 PyJWT 校验中间件 | `pytest` 验证未授权返回 401、重复注册返回 409、设备簿增删改查跨请求持久化 |
 | 3 | 局域网传输抽象与离线 P5 沙箱 | 实现 `PenTransport` 抽象、`LanPenClient` 9 字节 `TunnelFrame` 客户端与 `MockPenSandbox`（Pillow 渲染） | 启动真实 `of-agent` 与沙箱对比测试 UDP 扫描、Exec 执行、文件 SHA-256 及 960×266 PNG |
 | 4 | Gemini Neon 编译器自愈工坊 | 构建 Docker 预热 `@openfalcon/sdk` 编译池，封装 `gemini-4-neon` 2 轮编译自愈流水线 | `POST /api/wishes?wait=true` 实测产出并通过 `falcon verify`（生成 `org.openpen.wish.w2`），真机安装回显 |
-| 5 | 微信小程序 6 页面与容器编排 | 编写 `app.js`/`utils/request.js` 拦截与 6 个暗黑风原生页面，配置 `docker-compose.yml` 国内镜像加速 | `docker compose up -d --build` 一键启动；Mac 微信开发者工具扫描、执行终端与护栏验证 |
+| 5 | 微信小程序 6 页面与容器编排 | 编写 `app.js`/`utils/request.js` 拦截与 6 个 MD3 浅蓝色原生页面（统一 `88rpx` 输入框与安全弹窗栅格），配置国内镜像加速 | `docker compose up -d --build` 一键启动；Mac 微信开发者工具扫描、执行终端与护栏验证 |
 | 6 | 宿舍实机跨网联调与边界打磨 | 修复广播隔离单播扫描与原厂 Weston 480×960 自动旋转裁切，补充系统边界测试并双端提交 | `pytest -v` 5/5 全过；Mac → Linux → P5 跨机完整演示走通 |
 
 ## （二）AI 协作与关键 Prompt 记录表

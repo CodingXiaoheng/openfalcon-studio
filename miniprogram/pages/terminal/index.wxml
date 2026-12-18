@@ -6,7 +6,7 @@
         {{ sessionId ? (connectedPen.is_mock ? "虚拟 P5" : "真机已连") : "未连接" }}
       </view>
     </view>
-    <view class="card-sub">内置高危命令护栏（防误操作）与超时保护</view>
+    <view class="card-sub">内置防变砖高危命令护栏（防误操作）与超时保护</view>
 
     <scroll-view scroll-x="true" class="chips-scroll mt-14">
       <view class="chips-row">
@@ -17,7 +17,7 @@
     </scroll-view>
 
     <view class="cmd-bar mt-14">
-      <input class="input-box mono cmd-input" placeholder="输入 Shell 命令（如 uname -a）" value="{{ cmdInput }}" bindinput="onCmdInput" confirm-type="send" bindconfirm="runCommand" />
+      <input class="input-box mono cmd-input" placeholder="输入 Shell 命令（如 uname -a）" placeholder-class="input-placeholder" value="{{ cmdInput }}" bindinput="onCmdInput" confirm-type="send" bindconfirm="runCommand" />
       <button class="btn-primary btn-send" bindtap="runCommand" disabled="{{ busy }}">
         {{ busy ? "执行中" : "执行" }}
       </button>

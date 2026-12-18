@@ -22,7 +22,7 @@
     <view wx:elif="{{ entries.length === 0 }}" class="empty-box">当前目录为空</view>
 
     <view wx:for="{{ entries }}" wx:key="name" class="fs-item row-between" data-idx="{{ index }}" bindtap="openEntry">
-      <view>
+      <view class="flex-1-min0">
         <text class="fs-name {{ item.is_dir ? 'fs-dir' : '' }}">{{ item.is_dir ? "[目录] " : "" }}{{ item.name }}</text>
         <view class="fs-meta mono">{{ item.perms }} · {{ item.size }} B</view>
       </view>
@@ -33,7 +33,7 @@
   <!-- Tab B: .amr 应用包管理 -->
   <view wx:else class="card">
     <view class="row-between">
-      <view>
+      <view class="flex-1-min0">
         <view class="card-title">已安装 MiniApp</view>
         <view class="card-sub">当前运行：{{ activeApp || "桌面" }}</view>
       </view>
@@ -44,7 +44,7 @@
 
     <view wx:for="{{ apps }}" wx:key="appID" class="fs-item">
       <view class="row-between">
-        <view>
+        <view class="flex-1-min0">
           <view class="fs-name">{{ item.name || item.appID }}</view>
           <view class="fs-meta mono">{{ item.appID }} · v{{ item.version || "1.0" }}</view>
         </view>
@@ -60,12 +60,12 @@
   <view wx:if="{{ showEditor }}" class="modal-mask">
     <view class="modal-card">
       <view class="row-between">
-        <text class="fs-name mono">{{ editorPath }}</text>
+        <text class="fs-name mono flex-1-min0">{{ editorPath }}</text>
         <button class="btn-secondary btn-mini" bindtap="closeEditor">关闭</button>
       </view>
       <view class="card-sub mono">SHA256: {{ editorSha }}</view>
       <textarea class="editor-area mono mt-14" value="{{ editorContent }}" bindinput="onEditorInput" maxlength="-1" />
-      <view class="row-between mt-14">
+      <view class="modal-actions">
         <button class="btn-secondary" bindtap="closeEditor">取消</button>
         <button class="btn-primary" bindtap="saveFile" disabled="{{ saving }}">
           {{ saving ? "写入中..." : "写回词典笔" }}

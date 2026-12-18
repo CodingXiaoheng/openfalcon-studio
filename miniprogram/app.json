@@ -8,17 +8,17 @@
     "pages/profile/index"
   ],
   "window": {
-    "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#0B0E14",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#EBF3FC",
     "navigationBarTitleText": "OpenFalcon Studio",
-    "navigationBarTextStyle": "white",
-    "backgroundColor": "#0B0E14"
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F4F8FD"
   },
   "tabBar": {
-    "color": "#8A94A6",
-    "selectedColor": "#60A5FA",
-    "backgroundColor": "#111622",
-    "borderStyle": "black",
+    "color": "#5C7085",
+    "selectedColor": "#0277BD",
+    "backgroundColor": "#F8FBFF",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/dashboard/index",

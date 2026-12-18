@@ -2,7 +2,7 @@
   <!-- 1. 账号与 JWT 登录状态 -->
   <view class="card">
     <view class="row-between">
-      <view>
+      <view class="flex-1-min0">
         <view class="card-title">{{ user ? user.username : "未登录账号" }}</view>
         <view class="card-sub">{{ user ? "JWT 鉴权已激活 · 常用词典笔云端同步" : "登录后可管理个人常用词典笔设备簿" }}</view>
       </view>
@@ -12,7 +12,7 @@
     </view>
 
     <view wx:if="{{ user }}" class="btn-row-mt">
-      <button class="btn-danger" bindtap="handleLogout">退出登录</button>
+      <button class="btn-danger btn-block" bindtap="handleLogout">退出登录</button>
     </view>
 
     <view wx:else class="auth-form">
@@ -20,9 +20,11 @@
         <view class="mode-tab {{ authMode === 'login' ? 'mode-tab-active' : '' }}" data-mode="login" bindtap="switchAuthMode">登录</view>
         <view class="mode-tab {{ authMode === 'register' ? 'mode-tab-active' : '' }}" data-mode="register" bindtap="switchAuthMode">注册新账号</view>
       </view>
-      <input class="input-box mt-14" placeholder="用户名（3~32位字母数字）" value="{{ username }}" bindinput="onUsernameInput" />
-      <input class="input-box mt-14" password="true" placeholder="密码（不少于 6 位）" value="{{ password }}" bindinput="onPasswordInput" />
-      <button class="btn-primary mt-18" disabled="{{ authBusy }}" bindtap="submitAuth">
+      <text class="field-label">用户名</text>
+      <input class="input-box" placeholder="3~32 位字母、数字或下划线" placeholder-class="input-placeholder" value="{{ username }}" bindinput="onUsernameInput" />
+      <text class="field-label">登录密码</text>
+      <input class="input-box" password="true" placeholder="不少于 6 位字符" placeholder-class="input-placeholder" value="{{ password }}" bindinput="onPasswordInput" />
+      <button class="btn-primary btn-block mt-18" disabled="{{ authBusy }}" bindtap="submitAuth">
         {{ authBusy ? "请求中..." : (authMode === "login" ? "立即登录" : "注册并登录") }}
       </button>
     </view>
@@ -31,7 +33,7 @@
   <!-- 2. 常用词典笔设备簿 CRUD -->
   <view class="card">
     <view class="row-between">
-      <view>
+      <view class="flex-1-min0">
         <view class="card-title">常用词典笔设备簿</view>
         <view class="card-sub">支持新增、编辑、一键直连与删除</view>
       </view>
@@ -43,7 +45,7 @@
     <view wx:for="{{ devices }}" wx:key="id" class="dev-item">
       <view class="dev-info" data-id="{{ item.id }}" bindtap="quickConnectDevice">
         <view class="row-between">
-          <text class="dev-name">{{ item.name }}</text>
+          <text class="dev-name flex-1-min0">{{ item.name }}</text>
           <text class="badge badge-info">{{ item.host === 'mock' ? '虚拟沙箱' : '局域网真机' }}</text>
         </view>
         <view class="dev-meta mono">{{ item.host }}:{{ item.port }} · PIN: {{ item.pin_hint || '需手动输入' }}</view>
@@ -60,8 +62,9 @@
   <!-- 3. 局域网 FastAPI 后端地址设置 -->
   <view class="card">
     <view class="card-title">后端服务地址配置</view>
-    <view class="card-sub">Docker FastAPI 局域网地址（默认指向 Linux 笔记本）</view>
-    <input class="input-box mt-14 mono" value="{{ apiBaseInput }}" bindinput="onApiBaseInput" placeholder="http://192.168.9.110:8000" />
+    <view class="card-sub">Docker FastAPI 局域网地址（默认指向 Linux 开发机）</view>
+    <text class="field-label">服务地址 URL</text>
+    <input class="input-box mono" value="{{ apiBaseInput }}" bindinput="onApiBaseInput" placeholder="例如 http://192.168.9.103:8000" placeholder-class="input-placeholder" />
     <view class="row-between mt-14">
       <view class="health-txt">{{ healthText }}</view>
       <view class="row-start">
@@ -75,14 +78,23 @@
   <view wx:if="{{ showModal }}" class="modal-mask">
     <view class="modal-card">
       <view class="card-title">{{ editingId ? "编辑设备" : "新增常用词典笔" }}</view>
-      <input class="input-box mt-14" placeholder="设备备注名（如：宿舍 P5 真机）" value="{{ formName }}" bindinput="onFormName" />
-      <input class="input-box mt-14 mono" placeholder="IP 地址或 mock" value="{{ formHost }}" bindinput="onFormHost" />
-      <view class="row-between mt-14">
-        <input class="input-box mono half-input" type="number" placeholder="端口 18492" value="{{ formPort }}" bindinput="onFormPort" />
-        <input class="input-box mono half-input" placeholder="常用 PIN（可选）" value="{{ formPin }}" bindinput="onFormPin" />
+      <text class="field-label">设备备注名</text>
+      <input class="input-box" placeholder="例如：宿舍 P5 真机" placeholder-class="input-placeholder" value="{{ formName }}" bindinput="onFormName" />
+      <text class="field-label">主机 IP（或 mock）</text>
+      <input class="input-box mono" placeholder="例如 192.168.9.107" placeholder-class="input-placeholder" value="{{ formHost }}" bindinput="onFormHost" />
+      <view class="form-grid-2">
+        <view class="form-col">
+          <text class="field-label">直连端口</text>
+          <input class="input-box mono" type="number" placeholder="18492" placeholder-class="input-placeholder" value="{{ formPort }}" bindinput="onFormPort" />
+        </view>
+        <view class="form-col">
+          <text class="field-label">常用 PIN（可选）</text>
+          <input class="input-box mono" placeholder="如 000000" placeholder-class="input-placeholder" value="{{ formPin }}" bindinput="onFormPin" />
+        </view>
       </view>
-      <input class="input-box mt-14" placeholder="机型（如 Youdao Dictionary Pen P5）" value="{{ formModel }}" bindinput="onFormModel" />
-      <view class="row-between mt-18">
+      <text class="field-label">设备型号</text>
+      <input class="input-box" placeholder="Youdao Dictionary Pen P5" placeholder-class="input-placeholder" value="{{ formModel }}" bindinput="onFormModel" />
+      <view class="modal-actions">
         <button class="btn-secondary" bindtap="closeModal">取消</button>
         <button class="btn-primary" bindtap="submitDeviceForm">保存设备</button>
       </view>

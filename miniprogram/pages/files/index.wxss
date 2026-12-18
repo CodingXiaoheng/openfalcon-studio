@@ -1,11 +1,11 @@
 .seg-tabs {
   display: flex;
   flex-direction: row;
-  background-color: #151b26;
-  border: 1rpx solid #253044;
-  border-radius: 16rpx;
-  padding: 6rpx;
-  margin-bottom: 20rpx;
+  background-color: #e3f0fc;
+  border: 1rpx solid #cbe1f7;
+  border-radius: 999rpx;
+  padding: 8rpx;
+  margin-bottom: 22rpx;
 }
 
 .seg-tab {
@@ -13,19 +13,22 @@
   text-align: center;
   padding: 16rpx 0;
   font-size: 27rpx;
-  color: #8a94a6;
-  border-radius: 12rpx;
+  color: #4a637d;
+  border-radius: 999rpx;
+  font-weight: 500;
 }
 
 .seg-active {
-  background-color: #2563eb;
+  background-color: #0277bd;
   color: #ffffff;
   font-weight: 600;
+  box-shadow: 0 2rpx 8rpx rgba(2, 119, 189, 0.22);
 }
 
 .path-text {
   font-size: 25rpx;
-  color: #7cc4ff;
+  font-weight: 600;
+  color: #026aa7;
   max-width: 440rpx;
   word-break: break-all;
 }
@@ -33,64 +36,42 @@
 .mr-8 { margin-right: 10rpx; }
 .mt-14 { margin-top: 14rpx; }
 
-.btn-mini {
-  padding: 10rpx 18rpx;
-  font-size: 23rpx;
-  margin: 0;
-}
-
 .fs-item {
   margin-top: 14rpx;
-  padding: 16rpx;
-  background-color: #0e131c;
-  border: 1rpx solid #222c3f;
-  border-radius: 14rpx;
+  padding: 18rpx 20rpx;
+  background-color: #f3f8fe;
+  border: 1rpx solid #d8e8f8;
+  border-radius: 20rpx;
 }
 
 .fs-name {
   font-size: 27rpx;
-  color: #f1f5f9;
+  color: #0c233c;
   font-weight: 500;
+  word-break: break-all;
 }
 
 .fs-dir {
-  color: #8ae2b0;
+  color: #026aa7;
   font-weight: 600;
 }
 
 .fs-meta {
   font-size: 21rpx;
-  color: #7f8da3;
+  color: #5c738c;
   margin-top: 6rpx;
-}
-
-.modal-mask {
-  position: fixed;
-  left: 0; right: 0; top: 0; bottom: 0;
-  background-color: rgba(0, 0, 0, 0.78);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 999;
-  padding: 24rpx;
-}
-
-.modal-card {
-  width: 100%;
-  background-color: #161d2b;
-  border: 1rpx solid #303f59;
-  border-radius: 22rpx;
-  padding: 24rpx;
 }
 
 .editor-area {
   width: 100%;
   height: 420rpx;
-  background-color: #0a0e14;
-  border: 1rpx solid #2a364c;
-  border-radius: 14rpx;
-  padding: 16rpx;
-  color: #e2e8f0;
-  font-size: 23rpx;
+  min-height: 420rpx;
+  background-color: #f3f8fe;
+  border: 2rpx solid #c4dcf3;
+  border-radius: 20rpx;
+  padding: 20rpx 24rpx;
+  color: #0c233c;
+  font-size: 25rpx;
+  line-height: 1.55;
   box-sizing: border-box;
 }

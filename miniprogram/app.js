@@ -1,6 +1,6 @@
 App({
   globalData: {
-    apiBaseUrl: "http://192.168.9.108:8000",
+    apiBaseUrl: "http://192.168.9.103:8000",
     sessionId: "",
     connectedPen: null,
     token: "",
