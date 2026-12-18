@@ -29,7 +29,6 @@
   font-size: 25rpx;
   font-weight: 600;
   color: #026aa7;
-  max-width: 440rpx;
   word-break: break-all;
 }
 

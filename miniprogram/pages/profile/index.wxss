@@ -78,11 +78,16 @@
   gap: 12rpx;
 }
 
-.health-txt {
-  font-size: 23rpx;
+.health-bar {
+  background-color: #edf7f2;
+  border: 1rpx solid #c6e9d6;
   color: #047857;
+  border-radius: 16rpx;
+  padding: 14rpx 20rpx;
+  font-size: 24rpx;
   font-weight: 500;
-  max-width: 340rpx;
+  line-height: 1.45;
+  word-break: break-all;
 }
 
 .form-grid-2 {

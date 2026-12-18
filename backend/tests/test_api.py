@@ -245,3 +245,53 @@ def test_weston_portrait_screenshot_normalization_and_broadcast_targets():
     )
     assert (w2, h2) == (960, 266)
     assert norm2 == raw2
+
+
+def test_parse_installed_apps_openfalcon_and_stock_formats():
+    from app.routers.fs_router import _parse_installed_apps_output
+
+    openfalcon_raw = json.dumps(
+        {
+            "ret": 0,
+            "code": 0,
+            "packages": [
+                {
+                    "appid": "8080261207849201",
+                    "appName": "OpenFalcon",
+                    "version": "0.2.10",
+                    "showOnDesktop": True,
+                }
+            ],
+        }
+    )
+    parsed_of = _parse_installed_apps_output(openfalcon_raw)
+    assert parsed_of == [
+        {
+            "appID": "8080261207849201",
+            "name": "OpenFalcon",
+            "version": "0.2.10",
+            "showOnDesktop": True,
+        }
+    ]
+
+    stock_raw = json.dumps(
+        {
+            "packages": [
+                {
+                    "appid": "8080222437664451",
+                    "name": "有道词典",
+                    "version": "2.1.0",
+                    "b": True,
+                }
+            ]
+        }
+    )
+    parsed_stock = _parse_installed_apps_output(stock_raw)
+    assert parsed_stock == [
+        {
+            "appID": "8080222437664451",
+            "name": "有道词典",
+            "version": "2.1.0",
+            "showOnDesktop": True,
+        }
+    ]

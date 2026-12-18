@@ -65,12 +65,10 @@
     <view class="card-sub">Docker FastAPI 局域网地址（默认指向 Linux 开发机）</view>
     <text class="field-label">服务地址 URL</text>
     <input class="input-box mono" value="{{ apiBaseInput }}" bindinput="onApiBaseInput" placeholder="例如 http://192.168.9.103:8000" placeholder-class="input-placeholder" />
-    <view class="row-between mt-14">
-      <view class="health-txt">{{ healthText }}</view>
-      <view class="row-start">
-        <button class="btn-secondary btn-mini mr-10" bindtap="checkHealth">测速连通</button>
-        <button class="btn-primary btn-mini" bindtap="saveApiBase">保存地址</button>
-      </view>
+    <view class="health-bar mt-14">状态：{{ healthText }}</view>
+    <view class="modal-actions mt-14">
+      <button class="btn-secondary btn-sm" bindtap="checkHealth">测速连通</button>
+      <button class="btn-primary btn-sm" bindtap="saveApiBase">保存地址</button>
     </view>
   </view>
 

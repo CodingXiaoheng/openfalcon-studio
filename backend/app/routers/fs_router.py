@@ -106,33 +106,100 @@ async def write_file(body: WriteFileRequest):
     return {"ok": True, "path": norm_path, "message": msg}
 
 
+MINIAPP_CLI_PREFIX = (
+    "CLI=/userdisk/openfalcon/current/bin/miniapp_cli; "
+    '[ -x "$CLI" ] || CLI=$(ls -1 /userdisk/openfalcon/slots/*/bin/miniapp_cli 2>/dev/null | tail -n 1); '
+    '[ -n "$CLI" ] && [ -x "$CLI" ] || CLI=miniapp_cli; '
+)
+
+
+def _normalize_app_entry(item: dict) -> dict | None:
+    app_id = str(item.get("appID") or item.get("appid") or item.get("id") or "").strip()
+    if not app_id:
+        return None
+    name = str(item.get("name") or item.get("appName") or item.get("title") or app_id).strip()
+    version = str(item.get("version") or item.get("ver") or "1.0").strip() or "1.0"
+    return {
+        "appID": app_id,
+        "name": name,
+        "version": version,
+        "showOnDesktop": bool(item.get("showOnDesktop", True)),
+    }
+
+
+def _parse_installed_apps_output(raw: str) -> list[dict]:
+    text = (raw or "").strip()
+    if not text:
+        return []
+
+    parsed = None
+    try:
+        parsed = json.loads(text)
+    except Exception:
+        for line in reversed(text.splitlines()):
+            line = line.strip()
+            if line.startswith("{") or line.startswith("["):
+                try:
+                    parsed = json.loads(line)
+                    break
+                except Exception:
+                    continue
+
+    apps: list[dict] = []
+    seen: set[str] = set()
+    if parsed is not None:
+        raw_items = None
+        if isinstance(parsed, dict):
+            for key in ("packages", "apps", "items"):
+                if isinstance(parsed.get(key), list):
+                    raw_items = parsed[key]
+                    break
+        elif isinstance(parsed, list):
+            raw_items = parsed
+
+        if isinstance(raw_items, list):
+            for item in raw_items:
+                if isinstance(item, dict):
+                    norm = _normalize_app_entry(item)
+                    if norm and norm["appID"] not in seen:
+                        seen.add(norm["appID"])
+                        apps.append(norm)
+            return apps
+
+    # Fallback: parse line-based miniapp_cli list output
+    for line in text.splitlines():
+        parts = line.strip().split(maxsplit=1)
+        if parts and not parts[0].startswith(("[", "{")):
+            app_id = parts[0]
+            if app_id not in seen:
+                seen.add(app_id)
+                apps.append(
+                    {
+                        "appID": app_id,
+                        "name": parts[1] if len(parts) > 1 else app_id,
+                        "version": "1.0",
+                        "showOnDesktop": True,
+                    }
+                )
+    return apps
+
+
 @router.get("/apps")
 async def list_installed_apps(session_id: str):
     client = session_manager.get(session_id)
-    apps: list[dict] = []
     res = await client.exec_cmd(
-        "CLI=/userdisk/openfalcon/current/bin/miniapp_cli; "
-        '[ -x "$CLI" ] || CLI=miniapp_cli; '
-        '"$CLI" list 2>/dev/null || cat /userdisk/miniapp/packages.json 2>/dev/null || echo "[]"',
+        MINIAPP_CLI_PREFIX
+        + '"$CLI" list 2>/dev/null '
+        + '|| cat /userdisk/miniapp/data/mini_app/pkg/packages.json 2>/dev/null '
+        + '|| cat /userdisk/openfalcon/pkg/packages.json 2>/dev/null '
+        + '|| cat /userdisk/miniapp/packages.json 2>/dev/null '
+        + '|| echo "[]"',
         timeout=8.0,
     )
-    raw = res.output.strip()
-    try:
-        parsed = json.loads(raw)
-        if isinstance(parsed, dict) and isinstance(parsed.get("apps"), list):
-            apps = parsed["apps"]
-        elif isinstance(parsed, list):
-            apps = parsed
-    except Exception:
-        # Fallback: parse line-based miniapp_cli list output
-        for line in raw.splitlines():
-            parts = line.strip().split(maxsplit=1)
-            if parts and not parts[0].startswith("["):
-                apps.append({"appID": parts[0], "name": parts[1] if len(parts) > 1 else parts[0], "version": "-"})
+    apps = _parse_installed_apps_output(res.output)
 
     ping_res = await client.exec_cmd(
-        "CLI=/userdisk/openfalcon/current/bin/miniapp_cli; "
-        '[ -x "$CLI" ] || CLI=miniapp_cli; "$CLI" ping 2>/dev/null || true',
+        MINIAPP_CLI_PREFIX + '"$CLI" ping 2>/dev/null || true',
         timeout=5.0,
     )
     active_app = ""
@@ -141,18 +208,21 @@ async def list_installed_apps(session_id: str):
     except Exception:
         pass
 
-    return {"apps": apps, "active_app": active_app}
+    active_app_name = ""
+    if active_app:
+        for app_entry in apps:
+            if app_entry["appID"] == active_app:
+                active_app_name = app_entry["name"]
+                break
+
+    return {"apps": apps, "active_app": active_app, "active_app_name": active_app_name}
 
 
 @router.post("/apps/action")
 async def control_app(body: AppActionRequest):
     client = session_manager.get(body.session_id)
     safe_id = "".join(c if c.isalnum() or c in "._-" else "_" for c in body.app_id)
-    cmd = (
-        "CLI=/userdisk/openfalcon/current/bin/miniapp_cli; "
-        '[ -x "$CLI" ] || CLI=miniapp_cli; '
-        f'"$CLI" {body.action} {shlex.quote(safe_id)}'
-    )
+    cmd = MINIAPP_CLI_PREFIX + f'"$CLI" {body.action} {shlex.quote(safe_id)}'
     res = await client.exec_cmd(cmd, timeout=10.0)
     if res.exit_code != 0:
         raise HTTPException(status_code=500, detail=res.output.strip() or f"操作 {body.action} 失败")

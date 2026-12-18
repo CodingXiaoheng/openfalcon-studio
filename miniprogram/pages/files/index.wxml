@@ -11,9 +11,9 @@
   <!-- Tab A: 文件浏览器 -->
   <view wx:elif="{{ tab === 'files' }}" class="card">
     <view class="row-between">
-      <view class="path-text mono">{{ currentPath }}</view>
-      <view class="row-start">
-        <button class="btn-secondary btn-mini mr-8" bindtap="goParent">上级</button>
+      <view class="path-text mono flex-1-min0">{{ currentPath }}</view>
+      <view class="btn-row-end">
+        <button class="btn-secondary btn-mini" bindtap="goParent">上级</button>
         <button class="btn-secondary btn-mini" bindtap="loadFiles">刷新</button>
       </view>
     </view>
@@ -35,7 +35,7 @@
     <view class="row-between">
       <view class="flex-1-min0">
         <view class="card-title">已安装 MiniApp</view>
-        <view class="card-sub">当前运行：{{ activeApp || "桌面" }}</view>
+        <view class="card-sub">当前运行：{{ activeAppName ? (activeAppName + " · " + activeApp) : (activeApp || "桌面") }}</view>
       </view>
       <button class="btn-secondary btn-mini" bindtap="loadApps">刷新</button>
     </view>
@@ -48,8 +48,8 @@
           <view class="fs-name">{{ item.name || item.appID }}</view>
           <view class="fs-meta mono">{{ item.appID }} · v{{ item.version || "1.0" }}</view>
         </view>
-        <view class="row-start">
-          <button class="btn-primary btn-mini mr-8" data-id="{{ item.appID }}" data-act="start" catchtap="controlApp">启动</button>
+        <view class="btn-row-end">
+          <button class="btn-primary btn-mini" data-id="{{ item.appID }}" data-act="start" catchtap="controlApp">启动</button>
           <button class="btn-danger btn-mini" data-id="{{ item.appID }}" data-act="stop" catchtap="controlApp">停止</button>
         </view>
       </view>

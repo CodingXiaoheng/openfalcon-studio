@@ -8,6 +8,7 @@ Page({
     entries: [],
     apps: [],
     activeApp: "",
+    activeAppName: "",
     loading: false,
     showEditor: false,
     editorPath: "",
@@ -131,7 +132,11 @@ Page({
       const res = await request({
         url: "/api/fs/apps?session_id=" + encodeURIComponent(sid)
       });
-      this.setData({ apps: res.apps || [], activeApp: res.active_app || "" });
+      this.setData({
+        apps: res.apps || [],
+        activeApp: res.active_app || "",
+        activeAppName: res.active_app_name || ""
+      });
     } catch (e) {
       wx.showToast({ title: e.message || "读取应用列表失败", icon: "none" });
     }

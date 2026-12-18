@@ -542,7 +542,8 @@ class LanPenClient:
         await self.write_file(remote_tmp, amr_bytes, mode=0o644)
         cmd = (
             "CLI=/userdisk/openfalcon/current/bin/miniapp_cli; "
-            '[ -x "$CLI" ] || CLI=miniapp_cli; '
+            '[ -x "$CLI" ] || CLI=$(ls -1 /userdisk/openfalcon/slots/*/bin/miniapp_cli 2>/dev/null | tail -n 1); '
+            '[ -n "$CLI" ] && [ -x "$CLI" ] || CLI=miniapp_cli; '
             f'"$CLI" install {shlex.quote(remote_tmp)} && '
             f"rm -f {shlex.quote(remote_tmp)} && "
             f'"$CLI" start {shlex.quote(safe_id)} {shlex.quote(page)}'

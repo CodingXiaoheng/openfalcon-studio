@@ -45,8 +45,9 @@
   height: 88rpx;
 }
 
-.btn-send {
-  width: 152rpx;
+.btn-send,
+button.btn-send:not([size='mini']) {
+  width: 152rpx !important;
   height: 88rpx;
   min-height: 88rpx;
   padding: 0;
