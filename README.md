@@ -30,4 +30,5 @@ curl -sS http://127.0.0.1:8000/api/health
 
 - [十章完整《开发文档》初稿（含附录）](docs/development_report.md)
 - [《附录 C 功能核验表》（答辩核验对照）](docs/appendix_c_function_checklist.md)
+- [现场答辩汇报指南（PPT 提纲、5 分钟逐字稿与现场改代码预案）](docs/defense_presentation_guide.md)
 - [过程性开发分步表、边界测试矩阵与 AI 协作记录](docs/step_plan_and_test_matrix.md)
