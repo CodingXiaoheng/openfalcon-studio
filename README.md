@@ -32,3 +32,15 @@ curl -sS http://127.0.0.1:8000/api/health
 - [《附录 C 功能核验表》（答辩核验对照）](docs/appendix_c_function_checklist.md)
 - [现场答辩汇报指南（PPT 提纲、5 分钟逐字稿与现场改代码预案）](docs/defense_presentation_guide.md)
 - [过程性开发分步表、边界测试矩阵与 AI 协作记录](docs/step_plan_and_test_matrix.md)
+
+## 生成本地交付包与 Word 文档（个人信息不入 Git）
+
+通过命令行参数将班级、学号、姓名注入本地忽略目录 `dist/`（包含纯净源码 `.zip` 与宋体小四 1.5 倍行距排版 `.docx`）：
+
+```bash
+./scripts/package_submission.sh \
+  --class-name "数科24X" \
+  --student-id "2024XXXXXXXXX" \
+  --student-name "姓名" \
+  --repo-url "https://github.com/CodingXiaoheng/openfalcon-studio"
+```

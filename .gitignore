@@ -13,6 +13,8 @@ backend/.venv/
 node_modules/
 backend/.build_pool/
 dist/
+*.docx
+*.zip
 
 # Runtime SQLite & sandbox data
 backend/data/*.db

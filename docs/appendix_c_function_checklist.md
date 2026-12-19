@@ -3,7 +3,7 @@
 > **课程名称**：《移动项目开发》（2026—2027-1）  
 > **项目名称**：OpenFalcon Studio：词典笔开发者移动调试与 AI 轻应用工坊  
 > **班级 / 学号 / 姓名**：数科 24X / 【请填写学号】 / 【请填写姓名】  
-> **Git 公开仓库地址**：【推送后填写 GitHub / Gitee 地址】  
+> **Git 公开仓库地址**：https://github.com/CodingXiaoheng/openfalcon-studio  
 > **代码存档包命名**：`【班级】-【学号】-【姓名】.zip`（已剔除 `node_modules`、`.venv`、`.env`、`.DS_Store`）
 
 ---
