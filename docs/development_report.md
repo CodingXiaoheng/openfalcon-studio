@@ -523,21 +523,21 @@ OpenFalcon 词典笔应用使用基于 QuickJS 与定制化 Strip-CSS 渲染引�
 
 # 九、参考文献
 
-[1] 腾讯微信团队. 微信小程序开发文档与设计指南[EB/OL]. (2025-01-15)[2026-12-15]. https://developers.weixin.qq.com/miniprogram/dev/framework/.
+[1] 腾讯微信团队. 微信开放文档: 小程序开发指南[EB/OL]. [2026-12-15]. https://developers.weixin.qq.com/miniprogram/dev/framework/MINA.html.
 
-[2] Ramírez S. FastAPI: modern, fast (high-performance), web framework for building APIs with Python[EB/OL]. (2024-11-01)[2026-12-15]. https://fastapi.tiangolo.com/.
+[2] Ramírez S. FastAPI: modern, fast (high-performance), web framework for building APIs with Python[EB/OL]. [2026-12-15]. https://fastapi.tiangolo.com/.
 
-[3] Fette I, Melnikov A. The WebSocket Protocol: RFC 6455[S]. Fremont: Internet Engineering Task Force (IETF), 2011.
+[3] Fette I, Melnikov A. The WebSocket Protocol: RFC 6455[S/OL]. Fremont: RFC Editor, 2011[2026-12-15]. https://www.rfc-editor.org/info/rfc6455. DOI: 10.17487/RFC6455.
 
-[4] Jones M, Bradley J, Sakimura N. JSON Web Token (JWT): RFC 7519[S]. Fremont: Internet Engineering Task Force (IETF), 2015.
+[4] Jones M, Bradley J, Sakimura N. JSON Web Token (JWT): RFC 7519[S/OL]. Fremont: RFC Editor, 2015[2026-12-15]. https://www.rfc-editor.org/info/rfc7519. DOI: 10.17487/RFC7519.
 
-[5] Hipp D R. Write-Ahead Logging in SQLite[EB/OL]. (2024-08-10)[2026-12-15]. https://www.sqlite.org/wal.html.
+[5] Hipp D R. Write-Ahead Logging[EB/OL]. (2026-08-25)[2026-12-15]. https://www.sqlite.org/wal.html.
 
 [6] Merkel D. Docker: lightweight Linux containers for consistent development and deployment[J]. Linux Journal, 2014, 2014(239): 2.
 
-[7] Chen X, Lin M, Schärli N, et al. Teaching Large Language Models to Self-Debug[C]//Proceedings of the Twelfth International Conference on Learning Representations (ICLR). Vienna: OpenReview.net, 2024: 1-24.
+[7] Chen X, Lin M, Schärli N, et al. Teaching Large Language Models to Self-Debug[C]//Proceedings of the Twelfth International Conference on Learning Representations (ICLR). Vienna: OpenReview.net, 2024: 8746-8825.
 
-[8] Google DeepMind. Gemini API Documentation: Structured Outputs and Code Generation[EB/OL]. (2026-10-01)[2026-12-15]. https://ai.google.dev/gemini-api/docs.
+[8] Google DeepMind. Structured outputs | Gemini API[EB/OL]. [2026-12-15]. https://ai.google.dev/gemini-api/docs/structured-output.
 
 ---
 
