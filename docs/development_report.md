@@ -461,7 +461,7 @@ OpenFalcon 词典笔应用使用基于 QuickJS 与定制化 Strip-CSS 渲染引�
 
 系统测试在宿舍真实跨设备局域网（`192.168.9.0/24`）及容器自动化测试双环境下完成，具体配置如下：
 
-1. **后端运行宿主与容器环境**：Linux 开发机（`192.168.9.108:8000`），运行 Docker Compose（Python 3.12-slim、FastAPI、Node.js v20.18.1、预热 `@openfalcon/sdk 0.1.0`）；自动化回归通过 `backend/.venv/bin/pytest -v` 执行 5 组端到端测试用例（含启动真实 `x86_64` 编译出的 `of-agent` 进程对实时 Wire 协议做回路检验）。
+1. **后端运行宿主与容器环境**：Linux 开发机（`192.168.9.103:8000`），运行 Docker Compose（Python 3.12-slim、FastAPI、Node.js v20.18.1、预热 `@openfalcon/sdk 0.1.0`）；自动化回归通过 `backend/.venv/bin/pytest -v` 执行 6 组端到端测试用例（含启动真实 `x86_64` 编译出的 `of-agent` 进程对实时 Wire 协议做回路检验、Weston 竖屏裁切与 `.amr` 应用列表格式解析）。
 2. **物理硬件端环境**：有道词典笔 P5 真机（ADB 序列号 `2D11000004118617`，Wi-Fi IP `192.168.9.107:18492`，Rockchip RK3566 aarch64，Kernel 4.19.161，glibc 2.29），部署自行编译的 `OpenFalcon Hub v0.2.10` 与 `of-agent v0.2.10`（自身 14 项 Rust 单元测试 `cargo test --workspace` 全通过）。
 3. **微信小程序端宿主**：macOS ARM64 主机（`192.168.9.105`），通过微信开发者工具导入工程并跨机直连 Linux 后端 `http://192.168.9.108:8000` 联调。
 
@@ -552,7 +552,7 @@ OpenFalcon 词典笔应用使用基于 QuickJS 与定制化 Strip-CSS 渲染引�
 | 3 | 局域网传输抽象与离线 P5 沙箱 | 实现 `PenTransport` 抽象、`LanPenClient` 9 字节 `TunnelFrame` 客户端与 `MockPenSandbox`（Pillow 渲染） | 启动真实 `of-agent` 与沙箱对比测试 UDP 扫描、Exec 执行、文件 SHA-256 及 960×266 PNG |
 | 4 | Gemini Neon 编译器自愈工坊 | 构建 Docker 预热 `@openfalcon/sdk` 编译池，封装 `gemini-4-neon` 2 轮编译自愈流水线 | `POST /api/wishes?wait=true` 实测产出并通过 `falcon verify`（生成 `org.openpen.wish.w2`），真机安装回显 |
 | 5 | 微信小程序 6 页面与容器编排 | 编写 `app.js`/`utils/request.js` 拦截与 6 个 MD3 浅蓝色原生页面（统一 `88rpx` 输入框与安全弹窗栅格），配置国内镜像加速 | `docker compose up -d --build` 一键启动；Mac 微信开发者工具扫描、执行终端与护栏验证 |
-| 6 | 宿舍实机跨网联调与边界打磨 | 修复广播隔离单播扫描与原厂 Weston 480×960 自动旋转裁切，补充系统边界测试并双端提交 | `pytest -v` 5/5 全过；Mac → Linux → P5 跨机完整演示走通 |
+| 6 | 宿舍实机跨网联调与边界打磨 | 修复广播隔离单播扫描与原厂 Weston 480×960 自动旋转裁切，补充系统边界测试并双端提交 | `pytest -v` 6/6 全过；Mac → Linux → P5 跨机完整演示走通 |
 
 ## （二）AI 协作与关键 Prompt 记录表
 
@@ -566,18 +566,26 @@ OpenFalcon 词典笔应用使用基于 QuickJS 与定制化 Strip-CSS 渲染引�
 | 6 | 解决路由器过滤 Wi-Fi UDP 广播时无法发现局域网 P5 设备 | `255.255.255.255` 与 `.255` 广播发送后超时无响应 | 编写控制变量实验对比广播与单播回包，增加物理网卡 `ioctl` + ARP 邻居 + 分批 `/24` 单播扫描 |
 | 7 | 编写微信小程序公共请求工具 `utils/request.js` 与防连点提交 | 未处理 Token 过期后仍携带旧 Token 循环报错，连点按钮会触发重复 AI 许愿请求 | 加入 `401` 自动清理本地 `setAuth("", null)` 逻辑，并在终端和许愿页绑定 `busy`/`submitting` 禁用互斥锁 |
 
-## （三）核心源码与真机 / 小程序运行截图目录指引
+## （三）核心功能真机与小程序实测运行截图
 
-> 说明：转出 Word（`.docx`）排版定稿与打印时，请在对应位置按顺序粘贴下列真机与微信开发者工具实际运行截图：
+以下为系统在 macOS 微信开发者工具、Linux 容器宿主机与有道词典笔 P5 真机跨设备局域网环境下的实测运行截图：
 
 1. **图 10-1**：首页看板（`pages/dashboard/index`）扫描到局域网真实 P5 设备，输入 6 位 PIN 成功连入并回显正向 `960×266` 实时截屏。
-2. **图 10-2**：远程终端页（`pages/terminal/index`）执行 `uname -a` 返回 `aarch64` 结果，以及提交 `rm -rf /` 触发安全护栏返回 400 拦截提示对比图。
+![图 10-1 首页看板扫描局域网 P5 真机并回显实时画面](screenshots/fig10-1.png)
+2. **图 10-2**：远程终端页（`pages/terminal/index`）执行 `uname -a && id` 返回 `aarch64` 结果，以及提交 `rm -rf /` 触发安全护栏返回 400 拦截提示对比图。
+![图 10-2 远程终端真机指令执行与安全护栏拦截对比](screenshots/fig10-2.png)
 3. **图 10-3**：文件与包管理页（`pages/files/index`）浏览 `/userdisk/openfalcon` 目录详情、在线读取文件 SHA-256 预览与 `.amr` 应用列表界面。
-4. **图 10-4**：AI 许愿工坊页（`pages/wish/index`）及详情页（`pages/wish-detail/index?id=...`）展示编译器校验报告、Generated `.vue` 源码与一键推笔亮屏效果。
+![图 10-3 文件浏览、在线文本 SHA-256 预览与 .amr 应用管理](screenshots/fig10-3.png)
+4. **图 10-4**：AI 许愿工坊页（`pages/wish/index`）及详情页（`pages/wish-detail/index?id=3`）展示编译器校验报告、`org.openpen.wish.w3` 构建结果与一键推笔亮屏效果。
+![图 10-4 AI 许愿工坊与详情页推笔亮屏效果](screenshots/fig10-4.png)
 5. **图 10-5**：个人中心页（`pages/profile/index`）登录态展示及常用词典笔设备簿新增/编辑/删除实时生效截图。
+![图 10-5 个人中心 JWT 登录态与常用设备簿管理](screenshots/fig10-5.png)
 6. **图 10-6**：微信开发者工具 `Network` 调试面板，真实展示前端经 `wx.request` 调用 FastAPI `/api/stats/overview`、`/api/debug/exec` 返回 HTTP 200 的网络证据（核验 R2、R3）。
-7. **图 10-7**：后端 `docker compose up -d` 容器运行态与 `pytest -v` 5/5 全部 `PASSED` 终端截图（核验 R5 及过程测试）。
+![图 10-6 微信开发者工具 Network 面板 HTTP 200 网络证据](screenshots/fig10-6.png)
+7. **图 10-7**：后端 Docker 容器运行态与 `pytest -v` 6/6 全部 `PASSED` 终端截图（核验 R5 及过程测试）。
+![图 10-7 Docker 容器运行态与 Pytest 6/6 全部通过](screenshots/fig10-7.png)
 8. **图 10-8**：有道词典笔 P5 真机屏幕点亮展示与 `git log --oneline` 仓库规范提交记录截图（核验真机联动与 B1/B2 加分项）。
+![图 10-8 P5 真机帧缓冲实拍与规范 Git 提交历史](screenshots/fig10-8.png)
 
 ---
 

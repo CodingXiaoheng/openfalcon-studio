@@ -901,6 +901,7 @@ def _render_body_markdown(
     include_diagrams: bool = True,
     add_dropzones: bool = True,
     skip_first_h1_and_quote: bool = True,
+    base_dir: Optional[Path] = None,
 ) -> None:
     lines = md_text.splitlines()
     n = len(lines)
@@ -1023,7 +1024,7 @@ def _render_body_markdown(
 
         if stripped.startswith("## "):
             htext = stripped[3:].strip()
-            in_screenshot_section = "运行截图目录指引" in htext
+            in_screenshot_section = "运行截图" in htext
             if "附录 C" in htext:
                 doc.add_page_break()
             p = doc.add_paragraph(style="Heading 2")
@@ -1060,6 +1061,39 @@ def _render_body_markdown(
             i += 1
             continue
 
+        # Standalone Markdown image ![alt](relative/path.png)
+        m_img = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", stripped)
+        if m_img:
+            alt_text, rel_path = m_img.group(1).strip(), m_img.group(2).strip()
+            img_file = (base_dir / rel_path) if base_dir is not None else Path(rel_path)
+            if img_file.exists():
+                with Image.open(img_file) as im_info:
+                    iw, ih = im_info.size
+                max_w_cm = 15.0
+                max_h_cm = 9.8
+                width_cm = max_w_cm
+                if iw > 0 and ih > 0:
+                    height_cm = width_cm * (ih / iw)
+                    if height_cm > max_h_cm:
+                        width_cm = max_h_cm * (iw / ih)
+                if doc.paragraphs:
+                    doc.paragraphs[-1].paragraph_format.keep_with_next = True
+                p_img = doc.add_paragraph()
+                p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p_img.paragraph_format.space_before = Pt(4)
+                p_img.paragraph_format.space_after = Pt(2)
+                p_img.paragraph_format.keep_with_next = bool(alt_text)
+                p_img.add_run().add_picture(str(img_file), width=Cm(width_cm))
+                if alt_text:
+                    p_cap = doc.add_paragraph()
+                    p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    p_cap.paragraph_format.space_before = Pt(0)
+                    p_cap.paragraph_format.space_after = Pt(8)
+                    rc = p_cap.add_run(alt_text)
+                    _set_run_font(rc, 9.5, east_asia=FONT_EAST_ASIA, bold=True, color=COLOR_MUTED)
+                i += 1
+                continue
+
         # Ordered / unordered list items
         m_num = re.match(r"^(\d+\.\s+)(.+)$", stripped)
         m_bul = re.match(r"^[-*]\s+(.+)$", stripped)
@@ -1072,7 +1106,8 @@ def _render_body_markdown(
             p.paragraph_format.first_line_indent = Pt(-16)
             txt = (m_num.group(1) + m_num.group(2)) if m_num else ("• " + m_bul.group(1))
             _append_inline_markdown(p, txt, size_pt=12.0, east_asia=FONT_EAST_ASIA)
-            if in_screenshot_section and add_dropzones and "图 10-" in txt:
+            next_is_img = (i + 1 < n) and bool(re.match(r"^!\[[^\]]*\]\([^)]+\)$", lines[i + 1].strip()))
+            if in_screenshot_section and add_dropzones and "图 10-" in txt and not next_is_img:
                 m_fig = re.search(r"图 10-\d+", txt)
                 label = m_fig.group(0) if m_fig else "运行截图"
                 _add_screenshot_dropzone(doc, label)
@@ -1118,7 +1153,14 @@ def build_main_report_docx(
     _add_cover_page(doc, class_name, student_id, student_name, repo_url, subtitle="开  发  文  档")
     _setup_body_section(doc, "《移动项目开发》课程开发文档 —— OpenFalcon Studio")
     _add_toc_page(doc, md_text.splitlines())
-    _render_body_markdown(doc, md_text, include_diagrams=True, add_dropzones=True, skip_first_h1_and_quote=True)
+    _render_body_markdown(
+        doc,
+        md_text,
+        include_diagrams=True,
+        add_dropzones=True,
+        skip_first_h1_and_quote=True,
+        base_dir=src_md.parent,
+    )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out_path))
@@ -1149,7 +1191,14 @@ def build_appendix_c_docx(
     lines = md_text.splitlines()
     if lines and lines[0].startswith("# "):
         lines = lines[1:]
-    _render_body_markdown(doc, "\n".join(lines), include_diagrams=False, add_dropzones=False, skip_first_h1_and_quote=False)
+    _render_body_markdown(
+        doc,
+        "\n".join(lines),
+        include_diagrams=False,
+        add_dropzones=False,
+        skip_first_h1_and_quote=False,
+        base_dir=src_md.parent,
+    )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out_path))
